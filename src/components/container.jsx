@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import pauseImage from '../assets/images/pause-button.svg';
 import playImage from '../assets/images/play-button.svg';
+import {NavLink} from 'react-router-dom';
 import { removeFromQueue } from '../utils/queue';
 
 export function MusicContainer({
@@ -108,11 +109,17 @@ export function Container({
 }) {
   return (
     <div className='cunt js-cunt'>
+      <div className='links'>
+        <NavLink className='navSongs'>Songs</NavLink>
+        <NavLink className='navAlbums'>Albums</NavLink>
+        <NavLink className='navArtists'>Artists</NavLink>
+      </div>
+
       <div className='searchBar js-search-bar'>
         <input
           type='search'
           className='searchBar js-search-bar'
-          placeholder='Search title, artist or album'
+          placeholder='Search'
           onChange={(event) => setQuery(event.target.value)}
           value={query}
         />
