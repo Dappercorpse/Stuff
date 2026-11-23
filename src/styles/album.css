@@ -1,0 +1,66 @@
+.albumGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+  padding: 16px;
+}
+
+.albumCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  background: rgb(36, 36, 36);
+  border: 1px solid rgb(58, 58, 58);
+  border-radius: 12px;
+  color: rgb(230, 230, 230);
+  font-family: Arial, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.albumCard:hover {
+  border-color: rgb(106, 169, 255);
+}
+
+.albumCover {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+  background: rgb(46, 46, 46);
+}
+
+.albumPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  color: rgb(154, 154, 154);
+}
+
+.albumName,
+.albumArtist,
+.albumMeta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.albumName {
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.albumArtist {
+  font-size: 13px;
+  color: rgb(154, 154, 154);
+}
+
+.albumMeta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: rgb(120, 120, 120);
+}
