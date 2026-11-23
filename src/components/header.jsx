@@ -50,21 +50,6 @@ export function Header({queueNumber, onUpload, loginId, onLogOut, onDelete}){
                     </button>
                     <input type='file' accept='.mp3,audio/mpeg' multiple ref={fileInput} onChange={handleFile} hidden />
 
-                    <button className='headerItem' aria-label='Menu'>
-                    <svg width='16' height='16' viewBox='0 0 24 24' fill='white'>
-                        <circle cx='12' cy='5' r='2' />
-                        <circle cx='12' cy='12' r='2' />
-                        <circle cx='12' cy='19' r='2' />
-                    </svg>
-                    </button>
-
-                    <button className='headerItem' aria-label='Add music' title='Add music'>
-                    <svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' strokeWidth='2' strokeLinecap='round'>
-                        <line x1='12' y1='5' x2='12' y2='19' />
-                        <line x1='5' y1='12' x2='19' y2='12' />
-                    </svg>
-                </button>
-
             </div>
     </div>
     )
