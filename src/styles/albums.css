@@ -16,6 +16,7 @@
   color: rgb(230, 230, 230);
   font-family: Arial, sans-serif;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   min-width: 0;
 }

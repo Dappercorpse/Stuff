@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { Link } from 'react-router-dom';
 import '../styles/albums.css'
 
 export function Albums({ songs, onPick }) {
@@ -31,10 +32,10 @@ export function Albums({ songs, onPick }) {
     <div className='albumContainers'>
       <div className='albumGrid'>
         {albums.map((album) => (
-          <button
+          <Link
             key={album.key}
             className='albumCard'
-            onClick={() => onPick(album.name)}
+            to={'/albums/' + encodeURIComponent(album.key)}
           >
             {album.cover ? (
               <img src={album.cover} alt='' className='albumCover' />
@@ -49,7 +50,7 @@ export function Albums({ songs, onPick }) {
               {album.year && <span>{album.year}</span>}
               <span>{album.count} {album.count === 1 ? 'song' : 'songs'}</span>
             </div>
-          </button>
+          </Link>
         ))}
       </div>
     </div>
