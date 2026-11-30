@@ -28,28 +28,30 @@ export function Albums({ songs, onPick }) {
   }, [songs])
 
   return (
-    <div className='albumGrid'>
-      {albums.map((album) => (
-        <button
-          key={album.key}
-          className='albumCard'
-          onClick={() => onPick(album.name)}
-        >
-          {album.cover ? (
-            <img src={album.cover} alt='' className='albumCover' />
-          ) : (
-            <div className='albumCover albumPlaceholder'>
-              {album.name.charAt(0).toUpperCase()}
+    <div className='albumContainers'>
+      <div className='albumGrid'>
+        {albums.map((album) => (
+          <button
+            key={album.key}
+            className='albumCard'
+            onClick={() => onPick(album.name)}
+          >
+            {album.cover ? (
+              <img src={album.cover} alt='' className='albumCover' />
+            ) : (
+              <div className='albumCover albumPlaceholder'>
+                {album.name.charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div className='albumName'>{album.name}</div>
+            <div className='albumArtist'>{album.artist}</div>
+            <div className='albumMeta'>
+              {album.year && <span>{album.year}</span>}
+              <span>{album.count} {album.count === 1 ? 'song' : 'songs'}</span>
             </div>
-          )}
-          <div className='albumName'>{album.name}</div>
-          <div className='albumArtist'>{album.artist}</div>
-          <div className='albumMeta'>
-            {album.year && <span>{album.year}</span>}
-            <span>{album.count} {album.count === 1 ? 'song' : 'songs'}</span>
-          </div>
-        </button>
-      ))}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
