@@ -7,6 +7,7 @@ import { supabase } from './supabase.js';
 import { Container } from './components/container';
 import { Header } from './components/header';
 import { Player } from './components/player';
+import { Albums } from './components/albums.jsx';
 
 import { removeFromQueue, addToQueue, playNext } from './utils/queue.js';
 import pauseImage from './assets/images/pause-button.svg';
@@ -41,6 +42,14 @@ function formatTime(seconds) {
 async function toSongs(rows) {
   return Promise.all(rows.map(async (row) => {
     let { data } = await supabase.storage.from('music').createSignedUrl(row.file_path, 3600);
+
+    let cover = null;
+    if (row.cover_path) {
+      let { data: coverData, error: coverError } = await supabase.storage.from('music').createSignedUrl(row.cover_path, 3600);
+      if (coverError) console.log('Cover failed:', row.cover_path, coverError.message);
+      cover = coverData?.signedUrl ?? null;
+    }
+
     return {
       id: row.id,
       title: row.title,
@@ -49,6 +58,7 @@ async function toSongs(rows) {
       date: row.date,
       duration: row.duration,
       src: data?.signedUrl,
+      cover,
     };
   }));
 }
@@ -136,7 +146,7 @@ function App() {
   let queueNumber = queue.length;
   let loginId = session?.user?.email?.replace('@example.com', '');
 
-  async function uploadSongs(files) {
+   async function uploadSongs(files) {
     setUploading(true);
     for (let file of files) {
       try {
@@ -149,6 +159,16 @@ function App() {
 
         let meta = await parseBlob(file);
 
+        let coverPath = null;
+        let picture = meta.common.picture?.[0];
+        if (picture) {
+          let ext = picture.format.split('/')[1] || 'jpg';
+          let coverFile = userId + '/covers/' + file.name.replace(/\.mp3$/i, '') + '.' + ext;
+          let coverBlob = new Blob([picture.data], { type: picture.format });
+          let { error: coverError } = await supabase.storage.from('music').upload(coverFile, coverBlob);
+          if (!coverError) coverPath = coverFile;
+        }
+
         let { error: insertError } = await supabase.from('songs').insert({
           title: cleanTitle(meta.common.title || file.name.replace(/\.mp3$/i, '')),
           artist: meta.common.artist || 'Unknown',
@@ -156,6 +176,7 @@ function App() {
           date: meta.common.year ? String(meta.common.year) : '',
           duration: formatTime(meta.format.duration),
           file_path: path,
+          cover_path: coverPath,
         });
         if (insertError) throw insertError;
       } catch (error) {
@@ -165,7 +186,6 @@ function App() {
     await loadSongs();
     setUploading(false);
   }
-
   async function deleteSong(id) {
     if (!window.confirm('Remove this song from your library?')) return;
 
@@ -333,6 +353,19 @@ function App() {
               currentId={currentId}
             />
           }
+        />
+
+        <Route
+          path='/albums'
+          element={
+            <Albums
+              songs={songs}
+              onPick={setQuery}/>
+          }
+        />
+
+        <Route
+          path='/artists'
         />
 
         <Route

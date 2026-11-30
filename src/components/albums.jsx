@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import '../styles/albums.css'
 
 export function Albums({ songs, onPick }) {
+  console.log('songs with covers:', songs.filter((s) => s.cover).length, 'of', songs.length);
   let albums = useMemo(() => {
     let map = new Map()
 
@@ -19,7 +20,7 @@ export function Albums({ songs, onPick }) {
       }
       let album = map.get(key)
       album.count++
-      if (!album.cover && song.cover) album.cover = song.cover
+      if (!album.cover && song.cover) {album.cover = song.cover}
       if (!album.year && song.date) album.year = song.date
     }
 
