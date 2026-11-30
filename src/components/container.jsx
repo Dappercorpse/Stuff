@@ -109,11 +109,6 @@ export function Container({
 }) {
   return (
     <div className='cunt js-cunt'>
-      <div className='links'>
-        <NavLink to='/' className='navSongs'>Songs</NavLink>
-        <NavLink to='/albums' className='navAlbums'>Albums</NavLink>
-        <NavLink to='/artists' className='navArtists'>Artists</NavLink>
-      </div>
 
       <div className='searchBar js-search-bar'>
         <input

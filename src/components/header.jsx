@@ -51,6 +51,11 @@ export function Header({queueNumber, onUpload, loginId, onLogOut, onDelete}){
                     <input type='file' accept='.mp3,audio/mpeg' multiple ref={fileInput} onChange={handleFile} hidden />
 
             </div>
+            <div className='links'>
+              <NavLink to='/' className='navSongs'>Songs</NavLink>
+              <NavLink to='/albums' className='navAlbums'>Albums</NavLink>
+              <NavLink to='/artists' className='navArtists'>Artists</NavLink>
+            </div>
     </div>
     )
 }
