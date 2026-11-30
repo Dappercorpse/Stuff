@@ -8,7 +8,7 @@ export function Albums({ songs, onPick }) {
     let map = new Map()
 
     for (let song of songs) {
-      let key = song.album + '|' + song.artist
+      let key = song.album + '|' + song.date
       if (!map.has(key)) {
         map.set(key, {
           key,

@@ -8,6 +8,7 @@ import { Container } from './components/container';
 import { Header } from './components/header';
 import { Player } from './components/player';
 import { Albums } from './components/albums.jsx';
+import { AlbumPage } from './components/albumPage.jsx';
 
 import { removeFromQueue, addToQueue, playNext } from './utils/queue.js';
 import pauseImage from './assets/images/pause-button.svg';
@@ -19,6 +20,7 @@ import './styles/player.css';
 let junkPhrases = [
   '| HiphopKit.com',
   '- SongsLover.com',
+  '| NaijaRemix.Com',
 ];
 
 function escapeRegex(text) {
@@ -320,6 +322,12 @@ function App() {
 
   if (!session) return <Login />;
 
+  function playAlbum(ids) {
+    setQueue(ids);
+    setPosition(0);
+    setIsPlaying(true);
+  }
+
   return (
     <>
       {!onChangePage && (
@@ -361,6 +369,19 @@ function App() {
             <Albums
               songs={songs}
               onPick={setQuery}/>
+          }
+        />
+        
+        <Route
+          path='/albums/:albumKey'
+          element={
+            <AlbumPage
+              songs={songs}
+              onPlayAll={playAlbum}
+              onSelect={selectSong}
+              isPlaying={isPlaying}
+              currentId={currentId}
+            />
           }
         />
 
