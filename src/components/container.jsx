@@ -2,7 +2,9 @@ import { useState } from 'react';
 import pauseImage from '../assets/images/pause-button.svg';
 import playImage from '../assets/images/play-button.svg';
 import {NavLink} from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { removeFromQueue } from '../utils/queue';
+import { albumKeyOf } from './albums';
 
 export function MusicContainer({
   songs,
@@ -22,6 +24,7 @@ export function MusicContainer({
   function openMenu(e, id) {
     e.preventDefault();
     setMenu({ x: e.clientX, y: e.clientY, id: id });
+    console.log(albumKeyOf(findSong(id)))
   }
 
   let q = query.toLowerCase();
@@ -54,6 +57,10 @@ export function MusicContainer({
     </div>
   ));
 
+  function findSong(Id){
+    return songs.find(s => s.id === Id)
+  }
+
   return (
     <>
       <div className='songList'>{rows}</div>
@@ -85,6 +92,16 @@ export function MusicContainer({
             <div className='contextItem removeFromLibrary' onClick={() => { onDeleteSong(menu.id); setMenu(null); }}>
               Remove From Library
             </div>
+              
+              {findSong(menu.id) && (
+                <NavLink
+                  to={'/albums/' + encodeURIComponent(albumKeyOf(findSong(menu.id)))}
+                  className='contextItem'
+                  onClick={() => setMenu(null)}
+                >
+                  Show album
+                </NavLink>
+              )}
           </div>
         </>
       )}

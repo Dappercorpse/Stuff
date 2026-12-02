@@ -2,13 +2,16 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom';
 import '../styles/albums.css'
 
-export function Albums({ songs, onPick }) {
-  console.log('songs with covers:', songs.filter((s) => s.cover).length, 'of', songs.length);
-  let albums = useMemo(() => {
-    let map = new Map()
+export function albumKeyOf(song){
+  let key=song.album + '|' + song.date;
+  return key;
+}
 
+export function Albums({ songs }) {
+  let albums = useMemo(() => {
+  let map = new Map()
     for (let song of songs) {
-      let key = song.album + '|' + song.date
+      let key = albumKeyOf(song)
       if (!map.has(key)) {
         map.set(key, {
           key,
