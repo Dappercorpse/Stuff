@@ -10,6 +10,7 @@ import { Player } from './components/player';
 import { Albums } from './components/albums.jsx';
 import { AlbumPage } from './components/albumPage.jsx';
 import { Artists } from './components/artists.jsx';
+import { ArtistPage } from './components/artistPage.jsx';
 
 import { removeFromQueue, addToQueue, playNext } from './utils/queue.js';
 import pauseImage from './assets/images/pause-button.svg';
@@ -391,6 +392,19 @@ function App() {
           element={
             <Artists
               songs={songs}
+            />
+          }
+        />
+
+        <Route
+          path='/artists/:artistKey'
+          element={
+            <ArtistPage
+              songs={songs}
+              onPlayAll={playAlbum}
+              onSelect={selectSong}
+              isPlaying={isPlaying}
+              currentId={currentId}
             />
           }
         />
