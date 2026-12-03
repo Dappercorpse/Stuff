@@ -1,0 +1,115 @@
+.artistGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+  padding: 16px;
+}
+
+.artistCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  background: rgb(28, 28, 28);
+  border: 1px solid rgb(58, 58, 58);
+  border-radius: 12px;
+  color: rgb(230, 230, 230);
+  font-family: Arial, sans-serif;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.artistCard:hover {
+  background: rgb(40, 40, 40);
+  border-color: rgb(106, 169, 255);
+}
+
+.artistImage {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 50%;
+  background: rgb(46, 46, 46);
+}
+
+.artistPlaceholder {
+  padding: 24%;
+  box-sizing: border-box;
+  filter: invert(1);
+  opacity: 0.6;
+}
+
+.artistName {
+  width: 100%;
+  font-size: 15px;
+  font-weight: bold;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.artistMeta {
+  font-size: 12px;
+  color: rgb(154, 154, 154);
+}
+
+/* Tablets */
+@media (max-width: 1024px) {
+  .artistGrid {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .artistName {
+    font-size: 14px;
+  }
+}
+
+/* Phones */
+@media (max-width: 480px) {
+  .artistGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 8px;
+  }
+
+  .artistCard {
+    padding: 8px;
+  }
+
+  .artistName {
+    font-size: 13px;
+  }
+
+  .artistMeta {
+    font-size: 11px;
+  }
+}
+
+/* Large screens and TVs */
+@media (min-width: 1600px) {
+  .artistGrid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+  }
+
+  .artistName {
+    font-size: 18px;
+  }
+
+  .artistMeta {
+    font-size: 14px;
+  }
+}
+
+/* Touch screens: larger tap targets */
+@media (pointer: coarse) {
+  .artistCard {
+    min-height: 44px;
+  }
+}

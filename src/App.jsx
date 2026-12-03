@@ -9,6 +9,7 @@ import { Header } from './components/header';
 import { Player } from './components/player';
 import { Albums } from './components/albums.jsx';
 import { AlbumPage } from './components/albumPage.jsx';
+import { Artists } from './components/artists.jsx';
 
 import { removeFromQueue, addToQueue, playNext } from './utils/queue.js';
 import pauseImage from './assets/images/pause-button.svg';
@@ -387,6 +388,11 @@ function App() {
 
         <Route
           path='/artists'
+          element={
+            <Artists
+              songs={songs}
+            />
+          }
         />
 
         <Route
