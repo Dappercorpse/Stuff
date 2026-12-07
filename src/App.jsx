@@ -40,32 +40,78 @@ function cleanTitle(title) {
 }
 
 function formatTime(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
   let minutes = Math.floor(seconds / 60);
   let rest = Math.floor(seconds % 60);
   return minutes + ':' + (rest < 10 ? '0' + rest : rest);
 }
 
-async function toSongs(rows) {
-  return Promise.all(rows.map(async (row) => {
-    let { data } = await supabase.storage.from('music').createSignedUrl(row.file_path, 3600);
+function yieldToMain() {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
 
-    let cover = null;
-    if (row.cover_path) {
-      let { data: coverData, error: coverError } = await supabase.storage.from('music').createSignedUrl(row.cover_path, 3600);
-      if (coverError) console.log('Cover failed:', row.cover_path, coverError.message);
-      cover = coverData?.signedUrl ?? null;
+function getAudioDuration(file) {
+  return new Promise((resolve) => {
+    let url = URL.createObjectURL(file);
+    let audio = document.createElement('audio');
+    let settled = false;
+    audio.preload = 'metadata';
+
+    function finish(durationSeconds) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      audio.onloadedmetadata = null;
+      audio.onerror = null;
+      audio.removeAttribute('src');
+      audio.load();
+      URL.revokeObjectURL(url);
+      resolve(Number.isFinite(durationSeconds) && durationSeconds > 0 ? durationSeconds : 0);
     }
 
-    return {
-      id: row.id,
-      title: row.title,
-      artist: row.artist,
-      album: row.album,
-      date: row.date,
-      duration: row.duration,
-      src: data?.signedUrl,
-      cover,
-    };
+    let timer = setTimeout(() => finish(0), 5000);
+    audio.onloadedmetadata = () => finish(audio.duration);
+    audio.onerror = () => finish(0);
+    audio.src = url;
+  });
+}
+
+async function toSongs(rows) {
+  if (!rows || rows.length === 0) return [];
+
+  let pathSet = new Set();
+  for (let row of rows) {
+    if (row.file_path) pathSet.add(row.file_path);
+    if (row.cover_path) pathSet.add(row.cover_path);
+  }
+
+  let allPaths = Array.from(pathSet);
+  let urlMap = new Map();
+  let chunkSize = 100;
+
+  for (let i = 0; i < allPaths.length; i += chunkSize) {
+    let chunk = allPaths.slice(i, i + chunkSize);
+    let { data, error } = await supabase.storage.from('music').createSignedUrls(chunk, 3600);
+    if (error) {
+      console.log('Signed URL batch failed:', error.message);
+      continue;
+    }
+    for (let item of data ?? []) {
+      if (item.path && item.signedUrl) {
+        urlMap.set(item.path, item.signedUrl);
+      }
+    }
+  }
+
+  return rows.map((row) => ({
+    id: row.id,
+    title: row.title,
+    artist: row.artist,
+    album: row.album,
+    date: row.date,
+    duration: row.duration,
+    src: urlMap.get(row.file_path),
+    cover: row.cover_path ? (urlMap.get(row.cover_path) ?? null) : null,
   }));
 }
 
@@ -79,6 +125,7 @@ function App() {
   let [position, setPosition] = useState(0);
   let [loading, setLoading] = useState(false);
   let [uploading, setUploading] = useState(false);
+  let [uploadProgress, setUploadProgress] = useState({ current: 0, total: 0 });
 
   let location = useLocation();
   let onChangePage = location.pathname === '/change-password';
@@ -152,45 +199,82 @@ function App() {
   let queueNumber = queue.length;
   let loginId = session?.user?.email?.replace('@example.com', '');
 
-   async function uploadSongs(files) {
+  async function uploadSongs(files) {
+    if (!files || files.length === 0) return;
     setUploading(true);
-    for (let file of files) {
-      try {
+    setUploadProgress({ current: 0, total: files.length });
+
+    try {
+      await yieldToMain();
+
+      let userId = session?.user?.id;
+      if (!userId) {
         let { data: userData } = await supabase.auth.getUser();
-        let userId = userData.user.id;
-        let path = userId + '/' + file.name;
+        userId = userData?.user?.id;
+      }
+      if (!userId) throw new Error('Not signed in');
 
-        let { error: uploadError } = await supabase.storage.from('music').upload(path, file);
-        if (uploadError) throw uploadError;
+      for (let i = 0; i < files.length; i++) {
+        let file = files[i];
+        setUploadProgress({ current: i + 1, total: files.length });
 
-        let meta = await parseBlob(file);
+        try {
+          let baseName = file.name.replace(/\.mp3$/i, '');
+          let path = userId + '/' + file.name;
 
-        let coverPath = null;
-        let picture = meta.common.picture?.[0];
-        if (picture) {
-          let ext = picture.format.split('/')[1] || 'jpg';
-          let coverFile = userId + '/covers/' + file.name.replace(/\.mp3$/i, '') + '.' + ext;
-          let coverBlob = new Blob([picture.data], { type: picture.format });
-          let { error: coverError } = await supabase.storage.from('music').upload(coverFile, coverBlob);
-          if (!coverError) coverPath = coverFile;
+          let meta = await parseBlob(file, {
+            duration: false,
+            skipPostHeaders: true,
+          }).catch(() => null);
+
+          let durationSeconds = meta?.format?.duration;
+          if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) {
+            durationSeconds = await getAudioDuration(file);
+          }
+
+          let picture = meta?.common?.picture?.[0];
+          let coverFile = null;
+          let coverUploadPromise = Promise.resolve({ error: new Error('No cover') });
+
+          if (picture) {
+            let ext = picture.format.split('/')[1] || 'jpg';
+            coverFile = userId + '/covers/' + baseName + '.' + ext;
+            let coverBlob = new Blob([picture.data], { type: picture.format });
+            coverUploadPromise = supabase.storage.from('music').upload(coverFile, coverBlob);
+          }
+
+          let [{ error: uploadError }, { error: coverError }] = await Promise.all([
+            supabase.storage.from('music').upload(path, file),
+            coverUploadPromise,
+          ]);
+          if (uploadError) throw uploadError;
+
+          let coverPath = picture && !coverError ? coverFile : null;
+
+          let { error: insertError } = await supabase.from('songs').insert({
+            title: cleanTitle(meta?.common?.title || baseName),
+            artist: meta?.common?.artist || 'Unknown',
+            album: meta?.common?.album || 'Unknown',
+            date: meta?.common?.year ? String(meta.common.year) : '',
+            duration: formatTime(durationSeconds),
+            file_path: path,
+            cover_path: coverPath,
+          });
+          if (insertError) throw insertError;
+        } catch (error) {
+          console.log('Upload failed for ' + file.name + ':', error.message ?? error);
         }
 
-        let { error: insertError } = await supabase.from('songs').insert({
-          title: cleanTitle(meta.common.title || file.name.replace(/\.mp3$/i, '')),
-          artist: meta.common.artist || 'Unknown',
-          album: meta.common.album || 'Unknown',
-          date: meta.common.year ? String(meta.common.year) : '',
-          duration: formatTime(meta.format.duration),
-          file_path: path,
-          cover_path: coverPath,
-        });
-        if (insertError) throw insertError;
-      } catch (error) {
-        console.log('Upload failed for ' + file.name + ':', error.message ?? error);
+        await yieldToMain();
       }
+
+      await loadSongs();
+    } catch (error) {
+      console.log('Upload failed:', error.message ?? error);
+    } finally {
+      setUploading(false);
+      setUploadProgress({ current: 0, total: 0 });
     }
-    await loadSongs();
-    setUploading(false);
   }
   async function deleteSong(id) {
     if (!window.confirm('Remove this song from your library?')) return;
@@ -349,13 +433,19 @@ function App() {
         <Header
           queueNumber={queueNumber}
           onUpload={uploadSongs}
+          uploading={uploading}
+          uploadProgress={uploadProgress}
           loginId={loginId}
           onLogOut={logOut}
           onDelete={deleteAccount}
         />
       )}
       {!onChangePage && loading && <p className='status'>Loading songs...</p>}
-      {!onChangePage && uploading && <p className='status'>Uploading songs...</p>}
+      {!onChangePage && uploading && (
+        <p className='status'>
+          Uploading songs... ({uploadProgress.current}/{uploadProgress.total})
+        </p>
+      )}
 
       <Routes>
         <Route
