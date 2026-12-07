@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { parseBlob } from 'music-metadata-browser';
 import { Login } from './components/login.jsx';
+import { CreateAccount } from './components/createAccount.jsx';
 import { ChangePassword } from './components/changePassword.jsx';
 import { supabase } from './supabase.js';
 import { Container } from './components/container';
@@ -327,7 +328,14 @@ function App() {
     }
   }, [currentId, position, isPlaying, song?.src]);
 
-  if (!session) return <Login />;
+  if (!session) {
+    return (
+      <Routes>
+        <Route path='/create-account' element={<CreateAccount />} />
+        <Route path='*' element={<Login />} />
+      </Routes>
+    );
+  }
 
   function playAlbum(ids) {
     setQueue(ids);
@@ -435,6 +443,7 @@ function App() {
         />
 
         <Route path='/change-password' element={<ChangePassword onChange={changePassword} />} />
+        <Route path='/create-account' element={<Navigate to='/' replace />} />
       </Routes>
 
       {!onChangePage && (

@@ -1,0 +1,225 @@
+.createAccountPage {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #141414;
+  box-sizing: border-box;
+}
+
+.createAccountCard {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px;
+  background: #252525;
+  border: 1px solid #333;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.createAccountCard > * {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.createAccountTitle {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #eee;
+}
+
+.createAccountCard .createAccountInput {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 1rem;
+  color: #eee;
+  background: #1a1a1a;
+  border: 1px solid #3a3a3a;
+  border-radius: 8px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.createAccountCard .createAccountInput::placeholder {
+  color: #777;
+}
+
+.createAccountCard .createAccountInput:focus {
+  border-color: #5ba4f5;
+}
+
+.createAccountPasswordWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.createAccountPasswordWrap .createAccountInput {
+  padding-right: 64px;
+}
+
+.createAccountToggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px 8px;
+  font-size: 0.85rem;
+  color: #aaa;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.createAccountToggle:hover {
+  color: #eee;
+}
+
+.createAccountCard .createAccountButton {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  font-size: 1rem;
+  color: #eee;
+  background: #2e2e2e;
+  border: 1px solid #3a3a3a;
+  border-radius: 8px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.createAccountCard .createAccountButton:hover {
+  background: #363636;
+}
+
+.createAccountCard .createAccountButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.createAccountCard .createAccountButton.primary {
+  background: #5ba4f5;
+  border-color: #5ba4f5;
+  color: #111;
+  font-weight: 600;
+}
+
+.createAccountCard .createAccountButton.primary:hover {
+  background: #7db8f7;
+}
+
+.createAccountMessage {
+  min-height: 1.2em;
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  color: #e57373;
+  text-align: center;
+}
+
+.createAccountMessage.success {
+  color: #81c784;
+}
+
+/* Phones */
+@media (max-width: 480px) {
+  .createAccountPage {
+    padding: 12px;
+  }
+
+  .createAccountCard {
+    max-width: 100%;
+    padding: 20px;
+    gap: 10px;
+    border-radius: 10px;
+  }
+
+  .createAccountTitle {
+    font-size: 1.25rem;
+  }
+
+  .createAccountCard .createAccountInput,
+  .createAccountCard .createAccountButton {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .createAccountToggle {
+    padding: 6px 10px;
+  }
+}
+
+/* Tablets */
+@media (min-width: 481px) and (max-width: 1024px) {
+  .createAccountCard {
+    max-width: 420px;
+    padding: 32px;
+  }
+
+  .createAccountTitle {
+    font-size: 1.6rem;
+  }
+
+  .createAccountCard .createAccountInput,
+  .createAccountCard .createAccountButton {
+    font-size: 1.05rem;
+    padding: 14px;
+  }
+}
+
+/* Large screens and TVs */
+@media (min-width: 1600px) {
+  .createAccountCard {
+    max-width: 560px;
+    padding: 44px;
+    gap: 18px;
+  }
+
+  .createAccountTitle {
+    font-size: 2.4rem;
+  }
+
+  .createAccountCard .createAccountInput,
+  .createAccountCard .createAccountButton {
+    font-size: 1.4rem;
+    padding: 18px 20px;
+  }
+
+  .createAccountToggle {
+    font-size: 1.1rem;
+  }
+}
+
+/* Touch screens */
+@media (pointer: coarse) {
+  .createAccountCard .createAccountInput,
+  .createAccountCard .createAccountButton {
+    min-height: 48px;
+  }
+}
+
+/* Phones in landscape */
+@media (max-height: 500px) and (orientation: landscape) {
+  .createAccountPage {
+    align-items: flex-start;
+    padding-top: 16px;
+  }
+
+  .createAccountCard {
+    padding: 16px;
+    gap: 8px;
+  }
+
+  .createAccountTitle {
+    margin-bottom: 4px;
+    font-size: 1.1rem;
+  }
+}

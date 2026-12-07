@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '../supabase.js'
 import '../styles/login.css'
 
@@ -11,6 +12,7 @@ export function Login() {
   let [password, setPassword] = useState('')
   let [showPassword, setShowPassword] = useState(false)
   let [message, setMessage] = useState('')
+  let navigate = useNavigate()
 
   async function signIn(event) {
     event.preventDefault()
@@ -18,14 +20,6 @@ export function Login() {
     if (error) {
       setMessage(error.message)
     }
-  }
-
-  async function signUp() {
-    let { error } = await supabase.auth.signUp({
-      email: toEmail(id),
-      password,
-      options: { data: { login_id: id.trim().toLowerCase() } },
-    });
   }
 
   return (
@@ -56,7 +50,7 @@ export function Login() {
           </button>
         </div>
         <button className='loginButton primary' type='submit'>Sign in</button>
-        <button className='loginButton' type='button' onClick={signUp}>Create account</button>
+        <button className='loginButton' type='button' onClick={() => navigate('/create-account')}>Create account</button>
         <p className='loginMessage'>{message}</p>
       </form>
     </div>
