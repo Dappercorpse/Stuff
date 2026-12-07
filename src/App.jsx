@@ -262,7 +262,7 @@ function App() {
     if (!audio) return;
 
     if (audio.paused) {
-      audio.play();
+      audio.play()?.catch(() => {});
       setIsPlaying(true);
     } else {
       audio.pause();
@@ -273,6 +273,8 @@ function App() {
   function nextSong() {
     if (position < queue.length - 1) {
       setPosition(position + 1);
+    } else {
+      setIsPlaying(false);
     }
   }
 
@@ -312,16 +314,18 @@ function App() {
 
   useEffect(function () {
     if (audioRef.current) audioRef.current.currentTime = 0;
-    if (isPlaying) {
-      audioRef.current?.play();
-    }
-  }, [position]);
+  }, [position, currentId]);
 
   useEffect(function () {
+    let audio = audioRef.current;
+    if (!audio) return;
+
     if (isPlaying) {
-      audioRef.current?.play();
+      audio.play()?.catch(() => {});
+    } else if (!audio.paused) {
+      audio.pause();
     }
-  }, [currentId, isPlaying]);
+  }, [currentId, position, isPlaying, song?.src]);
 
   if (!session) return <Login />;
 
@@ -441,6 +445,8 @@ function App() {
           onToggle={togglePlay}
           onNext={nextSong}
           onPrev={prevSong}
+          onPlayingChange={setIsPlaying}
+          canPrev={position > 0}
         />
       )}
     </>

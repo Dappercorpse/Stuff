@@ -1,10 +1,96 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import pauseImage from '../assets/images/pause-button.svg';
 import playImage from '../assets/images/play-button.svg';
+import {
+  registerMediaSessionHandlers,
+  syncMediaSessionMetadata,
+  syncMediaSessionPlaybackState,
+  syncMediaSessionPosition,
+} from '../utils/mediaSession.js';
 
-export function Player({ song, isPlaying, audioRef, onToggle, onNext, onPrev }) {
+export function Player({
+  song,
+  isPlaying,
+  audioRef,
+  onToggle,
+  onNext,
+  onPrev,
+  onPlayingChange,
+  canPrev = false,
+}) {
   let [currentTime, setCurrentTime] = useState(0);
   let [duration, setDuration] = useState(0);
+  let isSwitchingRef = useRef(false);
+  let lastPositionSecRef = useRef(-1);
+  let handlersRef = useRef({});
+
+  function seekToTime(targetSeconds) {
+    let audio = audioRef.current;
+    if (!audio || typeof targetSeconds !== 'number' || Number.isNaN(targetSeconds)) return;
+    let maxDuration = Number.isFinite(audio.duration) ? audio.duration : 0;
+    let clamped = Math.min(Math.max(0, targetSeconds), maxDuration);
+    audio.currentTime = clamped;
+    setCurrentTime(clamped);
+    syncMediaSessionPosition(audio);
+  }
+
+  handlersRef.current = {
+    play: () => {
+      let audio = audioRef.current;
+      if (!audio) return;
+      audio.play()?.then(() => {
+        onPlayingChange?.(true);
+        syncMediaSessionPosition(audio);
+      }).catch(() => {});
+    },
+    pause: () => {
+      let audio = audioRef.current;
+      if (!audio) return;
+      audio.pause();
+      onPlayingChange?.(false);
+      syncMediaSessionPosition(audio);
+    },
+    prev: () => {
+      if (canPrev) {
+        onPrev();
+      } else {
+        seekToTime(0);
+      }
+    },
+    next: () => onNext(),
+    seekTo: (details) => seekToTime(details?.seekTime),
+    seekBy: (offset) => {
+      let audio = audioRef.current;
+      if (!audio) return;
+      seekToTime((audio.currentTime || 0) + offset);
+    },
+    stop: () => {
+      let audio = audioRef.current;
+      if (!audio) return;
+      audio.pause();
+      seekToTime(0);
+      onPlayingChange?.(false);
+    },
+  };
+
+  useEffect(function () {
+    isSwitchingRef.current = Boolean(song?.src);
+    lastPositionSecRef.current = -1;
+    setCurrentTime(0);
+    setDuration(0);
+  }, [song?.src]);
+
+  useEffect(function () {
+    syncMediaSessionMetadata(song);
+  }, [song]);
+
+  useEffect(function () {
+    syncMediaSessionPlaybackState(song, isPlaying);
+  }, [song, isPlaying]);
+
+  useEffect(function () {
+    return registerMediaSessionHandlers(handlersRef);
+  }, []);
 
   function formatTime(seconds) {
     if (!seconds) return '0:00';
@@ -14,8 +100,7 @@ export function Player({ song, isPlaying, audioRef, onToggle, onNext, onPrev }) 
   }
 
   function seek(e) {
-    audioRef.current.currentTime = Number(e.target.value);
-    setCurrentTime(Number(e.target.value));
+    seekToTime(Number(e.target.value));
   }
 
   return (
@@ -65,8 +150,40 @@ export function Player({ song, isPlaying, audioRef, onToggle, onNext, onPrev }) 
       <audio
         ref={audioRef}
         src={song?.src}
-        onTimeUpdate={(e) => setCurrentTime(e.target.currentTime)}
-        onLoadedMetadata={(e) => setDuration(e.target.duration)}
+        preload='auto'
+        autoPlay={isPlaying}
+        onCanPlay={(e) => {
+          isSwitchingRef.current = false;
+          if (isPlaying && e.currentTarget.paused) {
+            e.currentTarget.play()?.catch(() => {});
+          }
+        }}
+        onPlay={(e) => {
+          isSwitchingRef.current = false;
+          onPlayingChange?.(true);
+          syncMediaSessionPosition(e.currentTarget);
+        }}
+        onPause={(e) => {
+          if (!e.currentTarget.ended && !isSwitchingRef.current) {
+            onPlayingChange?.(false);
+            syncMediaSessionPosition(e.currentTarget);
+          }
+        }}
+        onTimeUpdate={(e) => {
+          let t = e.currentTarget.currentTime;
+          setCurrentTime(t);
+          let wholeSec = Math.floor(t);
+          if (wholeSec !== lastPositionSecRef.current) {
+            lastPositionSecRef.current = wholeSec;
+            syncMediaSessionPosition(e.currentTarget);
+          }
+        }}
+        onLoadedMetadata={(e) => {
+          setDuration(e.currentTarget.duration);
+          syncMediaSessionPosition(e.currentTarget);
+        }}
+        onSeeked={(e) => syncMediaSessionPosition(e.currentTarget)}
+        onRateChange={(e) => syncMediaSessionPosition(e.currentTarget)}
         onEnded={onNext}
       />
     </div>
