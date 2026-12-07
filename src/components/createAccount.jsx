@@ -131,8 +131,12 @@ export function CreateAccount() {
           {submitting ? 'Creating account...' : 'Create account'}
         </button>
 
-        <NavLink className='createAccountButton' to='/'>
+        <NavLink className='createAccountButton' to='/login'>
           Back to sign in
+        </NavLink>
+
+        <NavLink className='createAccountButton' to='/'>
+          Back to library
         </NavLink>
 
         {errors.map((error) => (

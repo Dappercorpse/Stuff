@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { parseBlob } from 'music-metadata-browser';
+import defaultSongsData from './data/songs.json';
 import { Login } from './components/login.jsx';
 import { CreateAccount } from './components/createAccount.jsx';
 import { ChangePassword } from './components/changePassword.jsx';
@@ -115,20 +116,33 @@ async function toSongs(rows) {
   }));
 }
 
+let defaultSongs = defaultSongsData.map((song) => ({
+  ...song,
+  cover: song.cover ?? null,
+}));
+
 function App() {
   let [session, setSession] = useState(null);
   let [isPlaying, setIsPlaying] = useState(false);
   let [currentIndex, setCurrentIndex] = useState(0);
   let [query, setQuery] = useState('');
   let [queue, setQueue] = useState([]);
-  let [songs, setSongs] = useState([]);
+  let [songs, setSongs] = useState(defaultSongs);
   let [position, setPosition] = useState(0);
   let [loading, setLoading] = useState(false);
   let [uploading, setUploading] = useState(false);
   let [uploadProgress, setUploadProgress] = useState({ current: 0, total: 0 });
 
   let location = useLocation();
-  let onChangePage = location.pathname === '/change-password';
+  let navigate = useNavigate();
+  let hideChrome =
+    location.pathname === '/change-password' ||
+    location.pathname === '/login' ||
+    location.pathname === '/create-account';
+
+  function requireLogin(message = 'Please sign in to continue.') {
+    navigate('/login', { state: { message } });
+  }
 
   async function checkPassword() {
     let password = window.prompt('Enter your password to continue:');
@@ -176,7 +190,13 @@ function App() {
   }
 
   useEffect(function () {
-    if (!session) return;
+    if (!session) {
+      setSongs(defaultSongs);
+      setQueue([]);
+      setPosition(0);
+      setIsPlaying(false);
+      return;
+    }
     loadSongs();
     let timer = setInterval(loadSongs, 50 * 60 * 1000);
     return function () {
@@ -200,6 +220,10 @@ function App() {
   let loginId = session?.user?.email?.replace('@example.com', '');
 
   async function uploadSongs(files) {
+    if (!session) {
+      requireLogin('Please sign in to upload songs.');
+      return;
+    }
     if (!files || files.length === 0) return;
     setUploading(true);
     setUploadProgress({ current: 0, total: files.length });
@@ -277,6 +301,10 @@ function App() {
     }
   }
   async function deleteSong(id) {
+    if (!session) {
+      requireLogin('Please sign in to remove songs from your library.');
+      return;
+    }
     if (!window.confirm('Remove this song from your library?')) return;
 
     let { data: row, error } = await supabase.from('songs').select('file_path').eq('id', id).single();
@@ -412,15 +440,6 @@ function App() {
     }
   }, [currentId, position, isPlaying, song?.src]);
 
-  if (!session) {
-    return (
-      <Routes>
-        <Route path='/create-account' element={<CreateAccount />} />
-        <Route path='*' element={<Login />} />
-      </Routes>
-    );
-  }
-
   function playAlbum(ids) {
     setQueue(ids);
     setPosition(0);
@@ -429,19 +448,21 @@ function App() {
 
   return (
     <>
-      {!onChangePage && (
+      {!hideChrome && (
         <Header
           queueNumber={queueNumber}
           onUpload={uploadSongs}
           uploading={uploading}
           uploadProgress={uploadProgress}
+          isLoggedIn={Boolean(session)}
+          onRequireLogin={() => requireLogin('Please sign in to upload songs.')}
           loginId={loginId}
           onLogOut={logOut}
           onDelete={deleteAccount}
         />
       )}
-      {!onChangePage && loading && <p className='status'>Loading songs...</p>}
-      {!onChangePage && uploading && (
+      {!hideChrome && loading && <p className='status'>Loading songs...</p>}
+      {!hideChrome && uploading && (
         <p className='status'>
           Uploading songs... ({uploadProgress.current}/{uploadProgress.total})
         </p>
@@ -532,11 +553,23 @@ function App() {
           }
         />
 
-        <Route path='/change-password' element={<ChangePassword onChange={changePassword} />} />
-        <Route path='/create-account' element={<Navigate to='/' replace />} />
+        <Route
+          path='/change-password'
+          element={
+            session ? <ChangePassword onChange={changePassword} /> : <Navigate to='/login' replace />
+          }
+        />
+        <Route
+          path='/login'
+          element={session ? <Navigate to='/' replace /> : <Login />}
+        />
+        <Route
+          path='/create-account'
+          element={session ? <Navigate to='/' replace /> : <CreateAccount />}
+        />
       </Routes>
 
-      {!onChangePage && (
+      {!hideChrome && (
         <Player
           song={song}
           audioRef={audioRef}

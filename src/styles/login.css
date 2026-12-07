@@ -63,6 +63,8 @@
   background: #2e2e2e;
   border: 1px solid #3a3a3a;
   border-radius: 8px;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
   box-sizing: border-box;
 }

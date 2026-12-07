@@ -8,6 +8,8 @@ export function Header({
   onUpload,
   uploading = false,
   uploadProgress = { current: 0, total: 0 },
+  isLoggedIn = false,
+  onRequireLogin,
   loginId,
   onLogOut,
   onDelete,
@@ -40,7 +42,7 @@ export function Header({
         {accountDet && (
           <div className='accountClicked'>
             <div className='accountClickedTop'>
-              <p>{loginId}</p>
+              <p>{isLoggedIn ? loginId : 'Not signed in'}</p>
               <button
                 className='accountClose'
                 onClick={() => setAccountDet(false)}
@@ -49,9 +51,36 @@ export function Header({
                 ×
               </button>
             </div>
-            <button onClick={onLogOut}>Log out</button>
-            <NavLink className='changePW' to='/change-password'>Change Password</NavLink>
-            <button onClick={onDelete}>Delete Account</button>
+            {isLoggedIn ? (
+              <>
+                <button onClick={() => { setAccountDet(false); onLogOut(); }}>Log out</button>
+                <NavLink
+                  className='changePW'
+                  to='/change-password'
+                  onClick={() => setAccountDet(false)}
+                >
+                  Change Password
+                </NavLink>
+                <button onClick={() => { setAccountDet(false); onDelete(); }}>Delete Account</button>
+              </>
+            ) : (
+              <>
+                <NavLink
+                  className='changePW'
+                  to='/login'
+                  onClick={() => setAccountDet(false)}
+                >
+                  Sign in
+                </NavLink>
+                <NavLink
+                  className='changePW'
+                  to='/create-account'
+                  onClick={() => setAccountDet(false)}
+                >
+                  Create account
+                </NavLink>
+              </>
+            )}
           </div>
         )}
         <NavLink to='/' end className='headerItem js-header-item'>Library</NavLink>
@@ -59,24 +88,38 @@ export function Header({
       </div>
 
       <div className='functions'>
-        <label
-          htmlFor='uploadInput'
-          id='upload'
-          className={`headerItem js-header-item${uploading ? ' disabled' : ''}`}
-          aria-disabled={uploading}
-        >
-          <img src={UploadIcon} alt='Upload Icon' />
-          {uploadLabel}
-        </label>
-        <input
-          id='uploadInput'
-          className='uploadInputHidden'
-          type='file'
-          accept='.mp3,audio/mpeg'
-          multiple
-          disabled={uploading}
-          onChange={handleFile}
-        />
+        {isLoggedIn ? (
+          <>
+            <label
+              htmlFor='uploadInput'
+              id='upload'
+              className={`headerItem js-header-item${uploading ? ' disabled' : ''}`}
+              aria-disabled={uploading}
+            >
+              <img src={UploadIcon} alt='Upload Icon' />
+              {uploadLabel}
+            </label>
+            <input
+              id='uploadInput'
+              className='uploadInputHidden'
+              type='file'
+              accept='.mp3,audio/mpeg'
+              multiple
+              disabled={uploading}
+              onChange={handleFile}
+            />
+          </>
+        ) : (
+          <button
+            type='button'
+            id='upload'
+            className='headerItem js-header-item'
+            onClick={onRequireLogin}
+          >
+            <img src={UploadIcon} alt='Upload Icon' />
+            Upload
+          </button>
+        )}
       </div>
 
       <div className='links'>

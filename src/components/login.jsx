@@ -1,25 +1,28 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { supabase } from '../supabase.js'
-import '../styles/login.css'
+import { useState } from 'react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { supabase } from '../supabase.js';
+import '../styles/login.css';
 
 function toEmail(id) {
-  return id.trim().toLowerCase() + '@example.com'
+  return id.trim().toLowerCase() + '@example.com';
 }
 
 export function Login() {
-  let [id, setId] = useState('')
-  let [password, setPassword] = useState('')
-  let [showPassword, setShowPassword] = useState(false)
-  let [message, setMessage] = useState('')
-  let navigate = useNavigate()
+  let location = useLocation();
+  let [id, setId] = useState('');
+  let [password, setPassword] = useState('');
+  let [showPassword, setShowPassword] = useState(false);
+  let [message, setMessage] = useState(location.state?.message || '');
+  let navigate = useNavigate();
 
   async function signIn(event) {
-    event.preventDefault()
-    let { error } = await supabase.auth.signInWithPassword({ email: toEmail(id), password })
+    event.preventDefault();
+    let { error } = await supabase.auth.signInWithPassword({ email: toEmail(id), password });
     if (error) {
-      setMessage(error.message)
+      setMessage(error.message);
+      return;
     }
+    navigate('/', { replace: true });
   }
 
   return (
@@ -50,9 +53,12 @@ export function Login() {
           </button>
         </div>
         <button className='loginButton primary' type='submit'>Sign in</button>
-        <button className='loginButton' type='button' onClick={() => navigate('/create-account')}>Create account</button>
+        <button className='loginButton' type='button' onClick={() => navigate('/create-account')}>
+          Create account
+        </button>
+        <NavLink className='loginButton' to='/'>Back to library</NavLink>
         <p className='loginMessage'>{message}</p>
       </form>
     </div>
-  )
+  );
 }
