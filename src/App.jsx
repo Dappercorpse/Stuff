@@ -17,6 +17,7 @@ import pauseImage from './assets/images/pause-button.svg';
 import playImage from './assets/images/play-button.svg';
 import './styles/container.css';
 import './styles/header.css';
+import './styles/resDesHeader.css';
 import './styles/player.css';
 
 let junkPhrases = [

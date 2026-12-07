@@ -1,0 +1,271 @@
+/* Large screens and TVs */
+@media (min-width: 1600px) {
+  .header {
+    height: auto;
+    min-height: 128px;
+    padding: 20px 28px 44px;
+    gap: 16px;
+  }
+
+  .tabs,
+  .functions {
+    gap: 12px;
+  }
+
+  .headerItem {
+    font-size: 22px;
+    padding: 14px 24px;
+    gap: 10px;
+  }
+
+  .headerItem img {
+    width: 26px;
+    height: 26px;
+  }
+
+  .accountIcon {
+    width: 56px;
+    height: 56px;
+    padding: 10px;
+  }
+
+  .accountClicked {
+    min-width: 240px;
+    padding: 10px;
+  }
+
+  .accountClicked p,
+  .accountClicked button,
+  .accountClicked .changePW {
+    font-size: 16px;
+  }
+
+  .links {
+    bottom: 12px;
+    gap: 14px;
+  }
+
+  .links a {
+    font-size: 18px;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  .links a.active::after {
+    bottom: -4px;
+  }
+}
+
+/* Tablets and small laptops */
+@media (max-width: 1024px) {
+  .header {
+    height: auto;
+    min-height: 0;
+    flex-wrap: wrap;
+    padding: 14px 20px;
+    row-gap: 10px;
+  }
+
+  .headerItem {
+    font-size: 15px;
+    padding: 9px 14px;
+  }
+
+  .accountIcon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .links {
+    position: static;
+    transform: none;
+    width: 100%;
+    justify-content: center;
+    gap: 8px;
+    padding-top: 2px;
+  }
+
+  .links a {
+    font-size: 15px;
+    padding: 6px 12px;
+    border-radius: 6px;
+  }
+
+  .links a.active::after {
+    bottom: -2px;
+  }
+}
+
+/* Small tablets and large phones */
+@media (max-width: 768px) {
+  .header {
+    padding: 12px 16px;
+    gap: 8px 10px;
+  }
+
+  .headerItem {
+    font-size: 14px;
+    padding: 8px 13px;
+  }
+
+  .accountIcon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .links a {
+    font-size: 14px;
+    padding: 6px 10px;
+  }
+}
+
+/* Phones */
+@media (max-width: 480px) {
+  .header {
+    gap: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+
+  .tabs,
+  .functions {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .headerItem {
+    font-size: 13px;
+    padding: 8px 12px;
+    gap: 6px;
+  }
+
+  .headerItem img {
+    width: 16px;
+    height: 16px;
+  }
+
+  .accountIcon {
+    width: 34px;
+    height: 34px;
+    padding: 5px;
+  }
+
+  .accountClicked {
+    min-width: 160px;
+    max-width: calc(100vw - 32px);
+  }
+
+  .accountClicked p,
+  .accountClicked button,
+  .accountClicked .changePW {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+
+  .links {
+    gap: 6px;
+  }
+
+  .links a {
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+}
+
+/* Extra-small phones */
+@media (max-width: 360px) {
+  .header {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .headerItem {
+    font-size: 12px;
+    padding: 6px 10px;
+    gap: 5px;
+  }
+
+  .headerItem img {
+    width: 14px;
+    height: 14px;
+  }
+
+  .accountIcon {
+    width: 32px;
+    height: 32px;
+    padding: 4px;
+  }
+
+  .links {
+    gap: 4px;
+  }
+
+  .links a {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+}
+
+/* Touch screens: larger tap targets */
+@media (pointer: coarse) {
+  .headerItem,
+  .accountIcon,
+  .accountClicked button,
+  .accountClicked .changePW,
+  .accountClicked .accountClose {
+    min-height: 44px;
+  }
+
+  .accountClicked .accountClose {
+    min-width: 44px;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+  }
+}
+
+/* Phones in landscape */
+@media (max-height: 500px) and (orientation: landscape) {
+  .header {
+    height: auto;
+    min-height: 0;
+    flex-wrap: wrap;
+    padding: 6px 12px;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .headerItem {
+    padding: 6px 12px;
+    font-size: 13px;
+    min-height: 34px;
+  }
+
+  .accountIcon {
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 4px;
+  }
+
+  .links {
+    position: static;
+    transform: none;
+    width: auto;
+    padding-top: 0;
+    gap: 6px;
+  }
+
+  .links a {
+    font-size: 13px;
+    padding: 4px 10px;
+    min-height: 30px;
+  }
+
+  .links a.active::after {
+    bottom: -2px;
+  }
+}
